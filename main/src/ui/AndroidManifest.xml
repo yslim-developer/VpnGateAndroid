@@ -52,6 +52,10 @@
                 android:launchMode="singleTask" />
 
         <activity
+                android:name=".activities.ConnectionActivity"
+                android:exported="false" />
+
+        <activity
                 android:name=".activities.VPNPreferences"
                 android:exported="false"
                 android:windowSoftInputMode="stateHidden" />

@@ -96,6 +96,17 @@ data class ConnectionUi(
             else -> null
         }
 
+        /**
+         * Step 1..3 of a connection attempt for the progress text on the connection screen:
+         * reaching the server, authenticating, setting up the network.
+         */
+        @JvmStatic
+        fun step(state: String?): Int = when (state) {
+            "AUTH", "AUTH_PENDING" -> 2
+            "GET_CONFIG", "ASSIGN_IP", "ADD_ROUTES" -> 3
+            else -> 1
+        }
+
         private fun failed(@StringRes label: Int, @StringRes hint: Int) = ConnectionUi(
             Kind.FAILED, R.drawable.ic_baseline_close_24, R.color.conn_failed, label, hint
         )

@@ -30,4 +30,30 @@
     <string name="vpngate_hint_permission">Allow the VPN request to connect. Tap the server to retry.</string>
     <string name="vpngate_cancel">Cancel connection</string>
     <string name="vpngate_choose_other">Choose another server</string>
+
+
+    <!-- Connection screen (power ring) -->
+    <string name="conn_screen_connect">Connect</string>
+    <string name="conn_screen_cancel">Cancel</string>
+    <string name="conn_screen_disconnect">Disconnect</string>
+    <string name="conn_screen_retry">Retry</string>
+    <string name="conn_screen_idle_desc">Tap the power button to connect.</string>
+    <string name="conn_screen_step_1">Reaching the server</string>
+    <string name="conn_screen_step_2">Authenticating with the server</string>
+    <string name="conn_screen_step_3">Setting up the network</string>
+    <!-- %1$s: step text, %2$d: step number -->
+    <string name="conn_screen_step">%1$s · step %2$d of 3</string>
+    <string name="conn_screen_protected">You\'re protected</string>
+    <string name="conn_screen_fail_timeout">The server did not answer. Try again or pick another server.</string>
+    <string name="conn_screen_fail_permission">Allow the VPN request to connect.</string>
+    <string name="conn_screen_fail_generic">Could not connect to this server. Try another server.</string>
+    <string name="conn_screen_try_again">Try again</string>
+    <string name="conn_screen_other_server">Other server</string>
+    <string name="conn_screen_time">Connected</string>
+    <string name="conn_screen_received">Received</string>
+    <string name="conn_screen_sent">Sent</string>
+    <string name="conn_screen_change">Change</string>
+    <string name="conn_screen_change_desc">Change server</string>
+    <string name="conn_screen_ping">Ping %1$d ms</string>
+    <string name="conn_screen_show_log">Show detailed connection log</string>
 </resources>

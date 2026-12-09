@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Connection screen (power ring): ring/text colour and halo per state -->
+<resources>
+    <color name="conn_screen_idle">#4B5563</color>
+    <color name="conn_screen_halo_idle">#E5E7EB</color>
+    <color name="conn_screen_connecting">#1D4ED8</color>
+    <color name="conn_screen_halo_connecting">#DBEAFE</color>
+    <color name="conn_screen_connected">#15803D</color>
+    <color name="conn_screen_halo_connected">#DCFCE7</color>
+    <color name="conn_screen_failed">#C2410C</color>
+    <color name="conn_screen_halo_failed">#FFEDD5</color>
+    <color name="conn_screen_surface">#FFFFFF</color>
+    <color name="conn_screen_outline">#D1D5DB</color>
+</resources>
