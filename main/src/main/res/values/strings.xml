@@ -509,4 +509,23 @@
     <string name="local_network_permission_summary">Allows to connect to a VPN server on the local network.</string>
     <string name="openvpn3_different_proxy">OpenVPN 3 C++ implementation does not support different proxy settings per remote</string>
 
+    <!-- Connection state in the profile list -->
+    <string name="conn_disconnected">Not connected</string>
+    <string name="conn_paused">Paused</string>
+    <string name="conn_no_reply">Server not responding, retrying…</string>
+    <string name="conn_no_network">Waiting for network</string>
+    <string name="conn_connected_to">Connected to %s</string>
+    <string name="conn_failed_auth">Authentication failed</string>
+    <string name="conn_failed_timeout">Connection timed out</string>
+    <string name="conn_failed_generic">Connection failed</string>
+    <string name="conn_failed_permission">VPN permission denied</string>
+    <string name="conn_failed_password">Password entry cancelled</string>
+    <string name="conn_hint_cancel">Tap to cancel</string>
+    <string name="conn_hint_disconnect">Tap to disconnect</string>
+    <string name="conn_hint_no_reply">Tap to cancel and pick another server</string>
+    <string name="conn_hint_auth">Check username and password via the edit button, then tap to retry</string>
+    <string name="conn_hint_other_server">Tap to retry or pick another server. Details are in the log.</string>
+    <string name="conn_hint_permission">Allow the VPN request to connect. Tap to retry.</string>
+    <string name="conn_hint_retry">Tap to retry</string>
+    <string name="conn_hint_input">Tap to enter the requested information</string>
 </resources>

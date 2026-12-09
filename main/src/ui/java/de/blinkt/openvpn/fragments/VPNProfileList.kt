@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
+import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
 import android.net.Uri
@@ -30,12 +31,15 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.ListFragment
 import de.blinkt.openvpn.LaunchVPN
 import de.blinkt.openvpn.R
@@ -67,6 +71,10 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
     private var defaultVPN: VpnProfile? = null
     private lateinit var mPermissionView: View
     private lateinit var mPermReceiver: ActivityResultLauncher<String>
+    private var mConnUi: ConnectionUi? = null
+    // Profile the status belongs to; set before the service reports it so early failures
+    // (e.g. VPN permission denied) are shown on the right row
+    private var mActiveUuid: String? = null
 
     override fun updateState(
         state: String?,
@@ -77,6 +85,7 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
     ) {
         requireActivity().runOnUiThread(Runnable {
             mLastStatusMessage = VpnStatus.getLastCleanLogMessage(getActivity())
+            mConnUi = ConnectionUi.next(mConnUi, state, level)
             mLastIntent = intent
             mArrayadapter!!.notifyDataSetChanged()
             showUserRequestDialogIfNeeded(level, intent)
@@ -96,10 +105,20 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
     }
 
     override fun setConnectedVPN(uuid: String?) {
+        mActiveUuid = uuid
     }
 
+    private val activeUuid: String?
+        // A running service knows best (also covers starts from shortcuts/tile). Without one,
+        // prefer the profile last started here: failures before the service starts
+        // (permission denied) are never reported with a profile.
+        get() = if (VpnStatus.isVPNActive())
+            VpnStatus.getLastConnectedVPNProfile() ?: mActiveUuid
+        else
+            mActiveUuid ?: VpnStatus.getLastConnectedVPNProfile()
+
     private fun startOrStopVPN(profile: VpnProfile) {
-        if (VpnStatus.isVPNActive() && profile.getUUIDString() == VpnStatus.getLastConnectedVPNProfile()) {
+        if (VpnStatus.isVPNActive() && profile.getUUIDString() == activeUuid) {
             if (mLastIntent != null) {
                 startActivity(mLastIntent!!)
             } else {
@@ -538,6 +557,10 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
 
     private fun startVPN(profile: VpnProfile) {
         ProfileManager.saveProfile(getActivity(), profile)
+        // New attempt: drop a sticky failure of the previous one
+        mActiveUuid = profile.getUUIDString()
+        mConnUi = null
+        mArrayadapter?.notifyDataSetChanged()
 
         val intent = Intent(getActivity(), LaunchVPN::class.java)
         intent.putExtra(LaunchVPN.EXTRA_KEY, profile.getUUID().toString())
@@ -601,10 +624,47 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
                 warningText.append(SpannableString("Default VPN"))
             }
 
-            if (profile.getUUIDString() == VpnStatus.getLastConnectedVPNProfile()) {
-                subtitle.setText(mLastStatusMessage)
-                subtitle.setVisibility(View.VISIBLE)
+            val statusFrame = v.findViewById<View>(R.id.vpn_item_status_frame)
+            val statusIcon = v.findViewById<ImageView>(R.id.vpn_item_status_icon)
+            val progress = v.findViewById<ProgressBar>(R.id.vpn_item_progress)
+            val hint = v.findViewById<TextView>(R.id.vpn_item_hint)
+            // Remember the theme colour once so recycled rows can be reset
+            val defaultColors = subtitle.getTag(R.id.vpn_item_subtitle) as? ColorStateList
+                ?: subtitle.textColors.also { subtitle.setTag(R.id.vpn_item_subtitle, it) }
+
+            val ui = mConnUi
+            if (ui != null && profile.getUUIDString() == activeUuid) {
+                val color = ColorStateList.valueOf(ContextCompat.getColor(context, ui.color))
+                val label = when (ui.kind) {
+                    ConnectionUi.Kind.CONNECTED -> serverName(profile)
+                        ?.let { getString(R.string.conn_connected_to, it) }
+                        ?: getString(ui.label)
+                    // Show OpenVPN's progress detail (resolving, authenticating, ...)
+                    ConnectionUi.Kind.CONNECTING -> mLastStatusMessage?.takeIf { it.isNotEmpty() }
+                        ?: getString(ui.label)
+                    else -> getString(ui.label)
+                }
+
+                statusFrame.visibility = View.VISIBLE
+                progress.visibility = if (ui.showProgress) View.VISIBLE else View.GONE
+                progress.indeterminateTintList = color
+                statusIcon.setImageResource(ui.icon)
+                statusIcon.imageTintList = color
+                statusIcon.contentDescription = getString(ui.label)
+
+                subtitle.text = label
+                subtitle.setTextColor(color)
+                subtitle.visibility = View.VISIBLE
+
+                // A pending user request intent means tapping opens it instead of cancelling
+                val hintRes = if (ui.kind == ConnectionUi.Kind.CONNECTING && mLastIntent != null)
+                    R.string.conn_hint_input else ui.hint
+                if (hintRes != null) hint.setText(hintRes)
+                hint.visibility = if (hintRes != null) View.VISIBLE else View.GONE
             } else {
+                statusFrame.visibility = View.GONE
+                hint.visibility = View.GONE
+                subtitle.setTextColor(defaultColors)
                 subtitle.setText(warningText)
                 if (warningText.length > 0) subtitle.setVisibility(View.VISIBLE)
                 else subtitle.setVisibility(View.GONE)
@@ -613,6 +673,10 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
 
             return v
         }
+
+        private fun serverName(profile: VpnProfile): String? =
+            profile.mConnections?.firstOrNull { it != null && it.mEnabled }?.mServerName
+                ?.takeIf { it.isNotBlank() }
     }
 
     internal inner class MiniImageGetter : Html.ImageGetter {
