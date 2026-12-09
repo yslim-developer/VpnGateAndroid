@@ -13,11 +13,15 @@ import android.os.SystemClock
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.Button
 import android.widget.Chronometer
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import de.blinkt.openvpn.LaunchVPN
 import de.blinkt.openvpn.R
 import de.blinkt.openvpn.core.ConnectionStatus
@@ -60,6 +64,13 @@ class ConnectionActivity : BaseActivity(), VpnStatus.StateListener, VpnStatus.By
             getString(R.string.conn_screen_ping, intent.getIntExtra(EXTRA_PING, 0))
 
         power.setOnClickListener { onPower() }
+        // Announce the power ring as a button
+        ViewCompat.setAccessibilityDelegate(power, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = Button::class.java.name
+            }
+        })
         findViewById<View>(R.id.conn_try_again).setOnClickListener { connect() }
         findViewById<View>(R.id.conn_other_server).setOnClickListener { showServerList() }
         findViewById<View>(R.id.conn_change).setOnClickListener { showServerList() }
