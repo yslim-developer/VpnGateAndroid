@@ -34,4 +34,19 @@ class VpnGateProfileConnectorTest {
             VpnGateProfileConnector.toProfile(server("client\n"))
         }
     }
+
+    @Test
+    fun profileNameRoundTripsToServer() {
+        val name = VpnGateProfileConnector.profileName(server("client\n"))
+        assertEquals("JP" to "vpn1", VpnGateProfileConnector.parseProfileName(name))
+        assertEquals(null, VpnGateProfileConnector.parseProfileName("My office VPN"))
+        assertEquals(null, VpnGateProfileConnector.parseProfileName(null))
+    }
+
+    @Test
+    fun flagFromCountryCode() {
+        assertEquals("🇯🇵", VpnGateProfileConnector.flag("JP"))
+        assertEquals("", VpnGateProfileConnector.flag("J1"))
+        assertEquals("", VpnGateProfileConnector.flag(""))
+    }
 }
