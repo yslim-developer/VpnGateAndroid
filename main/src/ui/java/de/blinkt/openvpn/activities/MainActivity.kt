@@ -82,8 +82,15 @@ class MainActivity : BaseActivity() {
                 uri?.let { checkUriForProfileImport(it) }
             }
             val page = intent.getStringExtra("PAGE")
-            if ("graph" == page) {
-                mPager.currentItem = 1
+            val tab = when (page) {
+                "graph" -> R.string.graph
+                "settings" -> R.string.generalsettings
+                else -> null
+            }
+            if (tab != null) {
+                val title = getString(tab)
+                (0 until mPagerAdapter.itemCount).firstOrNull { mPagerAdapter.getPageTitle(it) == title }
+                    ?.let { mPager.currentItem = it }
             }
             setIntent(null)
         }

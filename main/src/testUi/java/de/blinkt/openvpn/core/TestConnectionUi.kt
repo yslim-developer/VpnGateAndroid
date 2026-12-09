@@ -65,4 +65,12 @@ class TestConnectionUi {
         val connected = ConnectionUi.next(null, "CONNECTED", ConnectionStatus.LEVEL_CONNECTED)
         assertEquals(Kind.IDLE, ConnectionUi.next(connected, "NOPROCESS", ConnectionStatus.LEVEL_NOTCONNECTED).kind)
     }
+
+    @Test
+    fun connectingSteps() {
+        assertEquals(1, ConnectionUi.step("TCP_CONNECT"))
+        assertEquals(2, ConnectionUi.step("AUTH"))
+        assertEquals(3, ConnectionUi.step("ASSIGN_IP"))
+        assertEquals(1, ConnectionUi.step(null))
+    }
 }

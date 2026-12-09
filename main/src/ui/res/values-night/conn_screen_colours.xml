@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="conn_screen_idle">#D1D5DB</color>
+    <color name="conn_screen_halo_idle">#374151</color>
+    <color name="conn_screen_connecting">#93C5FD</color>
+    <color name="conn_screen_halo_connecting">#1E3A8A</color>
+    <color name="conn_screen_connected">#86EFAC</color>
+    <color name="conn_screen_halo_connected">#14532D</color>
+    <color name="conn_screen_failed">#FDBA74</color>
+    <color name="conn_screen_halo_failed">#7C2D12</color>
+    <color name="conn_screen_surface">#1F2937</color>
+    <color name="conn_screen_outline">#4B5563</color>
+</resources>

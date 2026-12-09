@@ -21,11 +21,10 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import de.blinkt.openvpn.LaunchVPN
+import de.blinkt.openvpn.activities.ConnectionActivity
 import de.blinkt.openvpn.R
 import de.blinkt.openvpn.activities.DisconnectVPN
 import de.blinkt.openvpn.core.ConnectionStatus
-import de.blinkt.openvpn.core.OpenVPNService
 import de.blinkt.openvpn.core.ProfileManager
 import de.blinkt.openvpn.core.VpnStatus
 import de.blinkt.openvpn.vpngate.VpnGateProfileConnector
@@ -193,12 +192,12 @@ class VpnGateFragment : Fragment(), VpnStatus.StateListener {
                 connUi = null
                 progressDetail = null
                 render()
-                val intent = Intent(requireContext(), LaunchVPN::class.java).apply {
-                    action = Intent.ACTION_MAIN
-                    putExtra(LaunchVPN.EXTRA_KEY, profile.uuid.toString())
-                    putExtra(OpenVPNService.EXTRA_START_REASON, "VPN Gate server list")
-                }
-                startActivity(intent)
+                // Connection screen instead of the log window; LaunchVPN runs on top of it
+                val uuid = profile.uuid.toString()
+                requireContext().startActivities(arrayOf(
+                    ConnectionActivity.intent(requireContext(), server, uuid),
+                    ConnectionActivity.launchIntent(requireContext(), uuid),
+                ))
             } catch (error: Exception) {
                 Toast.makeText(
                     requireContext(),
