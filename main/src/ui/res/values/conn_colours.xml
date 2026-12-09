@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2012-2026 Arne Schwabe
+  ~ Distributed under the GNU GPL v2 with additional terms. For full terms see the file doc/LICENSE.txt
+  -->
+<!-- Connection state colours for the profile list (WCAG AA on the theme background) -->
+<resources>
+    <color name="conn_connected">#2E7D32</color> <!-- Green 800 -->
+    <color name="conn_connecting">@color/primary</color>
+    <color name="conn_warning">#A15C00</color>
+    <color name="conn_failed">#C62828</color>    <!-- Red 800 -->
+    <color name="conn_idle">#757575</color>      <!-- Grey 600 -->
+</resources>

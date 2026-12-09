@@ -31,6 +31,33 @@
         android:layout_weight="1"
         android:gravity="center_vertical">
 
+        <FrameLayout
+            android:id="@+id/vpn_item_status_frame"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="12dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ProgressBar
+                android:id="@+id/vpn_item_progress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:indeterminate="true"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/vpn_item_status_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:scaleType="fitCenter"
+                tools:ignore="ContentDescription"
+                tools:src="@drawable/ic_baseline_check_24" />
+        </FrameLayout>
+
         <LinearLayout
             android:id="@android:id/widget_frame"
             android:layout_width="wrap_content"
@@ -52,11 +79,22 @@
                 android:id="@+id/vpn_item_subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="marquee"
-                android:fadingEdge="horizontal"
+                android:accessibilityLiveRegion="polite"
+                android:ellipsize="end"
                 android:singleLine="true"
                 android:textAppearance="?android:attr/textAppearanceSmall"
-                tools:text="Not connected!" />
+                tools:text="Connected · vpn.example.com" />
+
+            <TextView
+                android:id="@+id/vpn_item_hint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:visibility="gone"
+                tools:text="Tap to disconnect"
+                tools:visibility="visible" />
         </LinearLayout>
 
     </LinearLayout>

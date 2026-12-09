@@ -80,16 +80,17 @@ jobs:
     # ℹ️ Command-line programs to run using the OS shell.
     # 📚 See https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#jobsjob_idstepsrun
     - if: matrix.build-mode == 'manual'
-      name: Setup Android SDK
-      uses: android-actions/setup-android@v3
+      name: Install swig and accept SDK licenses
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y swig
+        sudo chown -R $USER:$USER $ANDROID_HOME
+        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
 
     - if: matrix.build-mode == 'manual'
       name: Use debug signing
       run: mkdir -p ~/.gradle && echo -e "icsopenvpnDebugSign=true\norg.gradle.jvmargs=-Xmx2048M" > ~/.gradle/gradle.properties
       
-    - if: matrix.build-mode == 'manual'
-      name: Setup Android SDK
-      uses: android-actions/setup-android@v3
   
     - if: matrix.build-mode == 'manual'
       name: Build the app
